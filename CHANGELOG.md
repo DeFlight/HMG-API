@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (2026-11-DD)
+## 1.1.0 (2026-11-28)
 
 1.1.0-rc.10's code: only the version, this heading and the release notes changed. It is the
 last release checked with NEMESIS (1.17.1, on a car with rc.10); HMG-API is separating from
