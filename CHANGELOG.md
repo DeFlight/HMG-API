@@ -7,7 +7,10 @@ last release checked with NEMESIS (1.17.1, on a car with rc.10); HMG-API is sepa
 NEMESIS (Discussion #444), and later releases aren't checked against it. Everything new since
 1.0.2 is in the entries below, from 1.1.0-beta.1 to 1.1.0-rc.10.
 
-**Tested on:** TODO (car, region, head unit software, NEMESIS 1.17.1).
+**Tested on:** 2023 Hyundai Ioniq 5, US, head unit software 260507, NEMESIS 1.16.9.
+On-car check on 2026-11-28 using signed test build `test-release-110-1` (commit `cdfd4f4`):
+HMG-API and bundled mods updated successfully; the Manager app, wireless connection and ADB
+were confirmed working.
 
 **Bundled mods:** Wireless CarPlay + Android Auto 2.2.0 (2.2.0-rc.9's code), ADB 1.0.1
 (1.0.1-rc.1's code), NEMESIS in the app menu.
