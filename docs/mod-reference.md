@@ -337,13 +337,60 @@ sysctl comes back).
   `.../net.sh down` takes everything out. The keeper's log:
   `/data/hmgapi/logs/hmgapi/net.log`.
 
+## Internet: home Wi-Fi, never the car's mobile data
+
+A mod never uses the car's cellular link (`rmnet`), DNS lookups included. Its apps (by
+uid) and its services (hmgapid runs them with HMG-API's group 2950 or 2951 as their
+effective group) are refused there by the network keeper, and their lookups can't reach
+the car's DNS servers: an app's go through `wlan0` in netd (no servers there unless home Wi-Fi is up), a service's run in its own
+process (`ANDROID_DNS_MODE=local`). The owner can let one mod use mobile data anyway, at
+their own risk: `"overrides": {"allow_cellular": ["<mod>"]}` in `hmgapi.json` (the plan
+warns).
+
+For internet, a mod asks for **home Wi-Fi**:
+
+```json
+"wifi": {"home": true}
+```
+
+With the owner's switch on (HMG-API app, Settings > Home Wi-Fi; it turns the car's own Wi-Fi
+client feature on: one file, a restart), the head unit joins the owner's home network **while
+the car is off**: switched off for 30 s (its screen goes dark with it, and the stock apps end
+projection then), or `parked` (car events), whichever comes first. Then the hotspot wireless
+CarPlay and Android Auto use goes off and the car's own Wi-Fi client joins; the moment the car
+is switched on again, the client goes off and the hotspot comes back as it was. (A client
+next to the hotspot, on a second interface, didn't hold up on these units' Wi-Fi driver.)
+While joined, the traffic of the mods that ask (their apps, and their services) goes through
+home Wi-Fi; the car's own stays on mobile data. A mod that asks while the switch is off has no
+internet (the plan says so). IPv4 only for now. This is also how HMG-API itself is meant to
+check for updates.
+
+- Check before a download: `HmgApi.homeWifiUp()`, or `HmgApi.homeWifi()`
+  (`{"state": "up", "rssi": -61, "freq": 2437}`; `state` up, waiting (the car is on),
+  searching, nonetworks, stock (the car's own Wi-Fi settings have the Wi-Fi), off). It never
+  gives the network's name. Car events' `parked` is a good moment to start one; switching the
+  car on ends it (the client goes off).
+- On request: the HMG-API app's "Connect now" (`hmgapid wifi now [minutes]`, `wifi back`)
+  switches the same way with the car on, in P only (wireless CarPlay and Android Auto are off
+  meanwhile); it ends on "back", out of P, a restart, or after the minutes (30 by default, at
+  most 240; `0`: no time limit, until out of P).
+  It's how HMG-API's updater is meant to get online later.
+- The networks: in Android's own Wi-Fi config, added and forgotten in the HMG-API app (typing
+  a key needs P; the page lists what home Wi-Fi saw while parked). Keys are never in a log or
+  Car Report.
+- The keeper: `hmgapi wifi` (`/data/hmgapi/state/wifi.sh`), its log
+  `/data/hmgapi/logs/hmgapi/wifi.log`; routing table 95, rule priority 900, mark 0x2951.
+
 ## Files and settings that several mods share
 
 - **Feature flags:** `"feature_flags": ["com.hkmc.software.connectivity.carplay_wireless"]`.
   HMG-API writes the same permissions file for every mod that asks and comments out
   its `featurexml.cfg` line; it stays while any mod wants it.
 - **Wi-Fi client:** `"wifi": {"client": true}` (the `android.hardware.wifi` feature
-  and `persist.wifi.state=3`, as Tilepad's toggle does); any number of mods can ask.
+  and `persist.wifi.state=3`, as Tilepad's toggle does); any number of mods can ask. The
+  stock client and the hotspot don't run together (the stock Wi-Fi stack ignores the
+  client switch while the hotspot is up); for internet, ask for home Wi-Fi instead (above),
+  which switches between them while parked.
 - **Wi-Fi hotspot:** `"wifi": {"hotspot": true}`: the stock hotspot feature
   (`com.hkmc.software.wifihotspot`), without which the unit never powers its Wi-Fi chip.
   Korean units and some US trims ship without it, or delete it at boot from
@@ -355,6 +402,25 @@ sysctl comes back).
   `com.hkmc.software.wifi.module` feature are there (`hmgapi.wifi.unpowered`): the mod
   turns it on. Once the chip has shown on SDIO, it's `hmgapi.wifi` for every mod. The
   Car Report's `unit.wifi` says which: `seen`, `stock hotspot`, `unpowered` or `none`.
+- **Projection AP:** `"wifi": {"projection": true}`: HMG-API brings up the access point
+  wireless CarPlay and Android Auto join (HKMC's connectivity AP, apMode 2) as soon as
+  Android's Wi-Fi service is there, once each boot, so it's up before the phone's Bluetooth
+  reconnects. Some builds' stock apps never start it for Android Auto (the US Sorento PHEV
+  on 260507, #314), and they don't look again when it comes up later. It comes with
+  `"hotspot": true`. It's left alone when it's already up (in either mode), while a Wi-Fi
+  client is on (the car's own, or home Wi-Fi's while parked, which brings it back itself),
+  and once it's been up this boot: if the car turns it off later, that's the car's choice.
+  The keeper checks Android's Wi-Fi state, waits out transitions, and lets a saved Wi-Fi
+  client restore at boot.
+  The name and key are the ones the phone is told (HMG-API's projection AP hook, rc.5).
+  A QuickBoot resume is the same boot, so the keeper checks again after a suspend too.
+  A mod never starts the AP itself. HMG-API does it in two places: the Wi-Fi keeper
+  (`hmgapi wifi`, from boot; its log `/data/hmgapi/logs/hmgapi/wifi.log`), and, for a mod
+  attaching a phone right now, `hmgapi.hook.Wifi.projectionAp(context, "<mod>")` in the
+  mod's app process (from 1.1.0-rc.8). That one starts the AP in mode 2 as the stock apps
+  do, even over a plain hotspot or the car's own Wi-Fi client, since a phone is connecting;
+  only home Wi-Fi keeps the radio while parked. It returns false when it left the radio
+  alone or failed, and logs either way.
 - **`media_codecs.xml` by codec name** (patches.json):
   `{"type": "codecs", "path": "/system/etc/media_codecs.xml", "stock": "any",
   "remove": ["OMX.google.h264.decoder"], "add": [{"name": "OMX.google.vp9.decoder",
