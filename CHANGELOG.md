@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The Car Report no longer carries the unit's mobile-data address.** Its iptables dump only had
+  MAC addresses taken out, and Android's own chains (`st_mangle_EXEMPT`) hold the unit's
+  current mobile-data address and its carrier's servers. The rules are now scrubbed like the
+  routes: public and carrier-NAT addresses become `a.b.x.x`, private ones and everything else in
+  the rules stay.
+
 - **A fresh install's Settings → Phone projection no longer shows an error.** The page read
   `/data/hmgapi/public/state.json`, which HMG-API writes at the first mod change or Apply, so
   before then it said "Can't read HMG-API's state: … ENOENT". With no file it now says no mod
