@@ -213,4 +213,21 @@ check "partial install without recovery payload: refuses" 1 $rc
 has "... asks for the full download" "recovery payload is missing" "$out"
 check "... /system unchanged" "$B4" "$(tree)"
 mv $P.away $P
+# A complete newer install keeps its on-unit uninstaller even with older
+# recovery media. Equal/newer media use their own recovery script.
+cp $P/uninstall.sh $T/uninstall.real; cp $P/VERSION $T/version.real
+printf '#!/system/bin/sh\necho payload-uninstaller\n' > $P/uninstall.sh
+printf '#!/system/bin/sh\necho on-unit-uninstaller\n' > $R/data/hmgapi/uninstall.sh
+for installed in 1.0.2 1.1.0 2.0.0 unknown; do
+    echo 1.1.0 > $P/VERSION
+    echo "version $installed" > $R/data/hmgapi/installed.txt
+    case $installed in 1.0.2|1.1.0) want=payload-uninstaller ;; *) want=on-unit-uninstaller ;; esac
+    run $TS
+    check "USB 1.1.0, installed $installed: uninstaller selection" "$want" "$(cat $S/HMGAPI/install.log)"
+    check "... succeeds" 0 $rc
+done
+rm $R/data/hmgapi/uninstall.sh
+run $TS
+check "USB with missing on-unit script: payload recovery selected" payload-uninstaller "$(cat $S/HMGAPI/install.log)"
+mv $T/uninstall.real $P/uninstall.sh; mv $T/version.real $P/VERSION
 exit $fail

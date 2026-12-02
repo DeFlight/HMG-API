@@ -713,8 +713,8 @@ case "$*" in
     'remount rw --bypass-livepatch')
         [ "$OLD_NEMESIS" != 1 ] || exit 1
         [ "$HMGAPI_TEST_FARM" != 1 ] || chmod u+w "$ROOT/system/lib"
-        exit 0 ;;
-    'remount rw') exit 0 ;;
+        [ "$FAIL_REMOUNT" != 1 ] ;;
+    'remount rw') [ "$FAIL_REMOUNT" != 1 ] ;;
     'remount ro')
         [ "$HMGAPI_TEST_FARM" != 1 ] || chmod a-w "$ROOT/system/lib"
         exit 0 ;;
@@ -733,9 +733,25 @@ if [ ! -w $R/system/lib ]; then
     has "... requested rw bypass" "remount rw --bypass-livepatch" "$(cat $R/remount.log)"
     check "... farm restored by ro remount" no "$([ -w $R/system/lib ] && echo yes || echo no)"
     check "... install recorded" yes "$([ -s $R/data/hmgapi/installed.txt ] && echo yes || echo no)"
+    export FAIL_REMOUNT=1
+    B4=$(tree); : > $R/remount.log
+    run $P/uninstall.sh
+    check "uninstall rw remount fails after dropping farm: fails safely" 1 $rc
+    check "... farm restored despite rw failure" no "$([ -w $R/system/lib ] && echo yes || echo no)"
+    has "... ro attempted on failure" "remount ro" "$(cat $R/remount.log)"
+    check "... /system files unchanged" "$B4" "$(tree)"
+    unset FAIL_REMOUNT
     run $P/uninstall.sh
     check "... uninstall succeeds with the farm up" 0 $rc
     check "... daemon removed" no "$([ -e $R/system/bin/hmgapid ] && echo yes || echo no)"
+    export FAIL_REMOUNT=1
+    B4=$(tree); : > $R/remount.log
+    run $P/install.sh $P
+    check "install rw remount fails after dropping farm: fails safely" 1 $rc
+    check "... farm restored despite rw failure" no "$([ -w $R/system/lib ] && echo yes || echo no)"
+    has "... ro attempted on failure" "remount ro" "$(cat $R/remount.log)"
+    check "... /system files unchanged" "$B4" "$(tree)"
+    unset FAIL_REMOUNT
     # An unrecognised bypass flag must fall back, then preflight refuses the
     # still-read-only folder before writing hmgapid or lpatch.
     rm -rf $R/data/hmgapi; : > $R/remount.log
@@ -779,6 +795,28 @@ preuninstall() {
     out=$(cd $PKG && env PATH="$T/bin:$PATH" ROOT=$R CAPCHECK=0 HMGAPI_TEST_REMOUNT=1 $SH "$REPO/install/nemesis/scripts/preuninstall.sh" 2>&1)
     rc=$?; set -e
 }
+# Reinstalling a fixed package is the one-step recovery when the owner wants
+# to keep HMG-API: complete the partial install with LivePatch's farm up.
+partial_install
+chmod a-w $R/system/lib
+if [ ! -w $R/system/lib ]; then
+    export HMGAPI_TEST_REMOUNT=1 HMGAPI_TEST_FARM=1
+    run $P/install.sh $P
+    check "partial install + read-only farm: reinstall completes" 0 $rc
+    check "... wrapper installed in .real" "$(md5sum < $P/app_process)" "$(md5sum < $R/system/bin/app_process.real)"
+    check "... NEMESIS script preserved" "$NLP" "$(cat $R/system/bin/app_process)"
+    check "... wrapper's stock copy is stock" "$STK" "$(md5sum < $R/system/bin/app_process.hmgapi-stock)"
+    check "... farm is read-only again" no "$([ -w $R/system/lib ] && echo yes || echo no)"
+    check "... install record exists" yes "$([ -s $R/data/hmgapi/installed.txt ] && echo yes || echo no)"
+    run $P/uninstall.sh
+    check "... uninstall after reinstall succeeds" 0 $rc
+    check "... stock .real restored" "$STK" "$(md5sum < $R/system/bin/app_process.real)"
+    check "... NEMESIS script still preserved" "$NLP" "$(cat $R/system/bin/app_process)"
+    unset HMGAPI_TEST_REMOUNT HMGAPI_TEST_FARM
+else
+    echo "skip  partial reinstall with read-only farm (root ignores directory mode bits)"
+fi
+chmod u+w $R/system/lib
 for old in 0 1; do
     partial_install; export OLD_NEMESIS=$old
     IR=$(md5sum < $R/system/etc/install-recovery.sh); QB=$(md5sum < $R/system/etc/qb_runtime.sh)
@@ -824,4 +862,22 @@ preuninstall
 check "registered package: on-unit uninstall works" 0 $rc
 check "... stock app_process restored" "$STK" "$(md5sum < $R/system/bin/app_process)"
 mv $PKG/payload.away $PKG/payload
+# Package uninstaller selection, using stand-ins for the scripts to observe
+# selection without changing /system. Preserve the payload for later callers.
+cp $P/uninstall.sh $T/uninstall.real; cp $P/VERSION $T/version.real
+printf '#!/system/bin/sh\necho payload-uninstaller\n' > $P/uninstall.sh
+mkdir -p $R/data/hmgapi
+printf '#!/system/bin/sh\necho on-unit-uninstaller\n' > $R/data/hmgapi/uninstall.sh
+for installed in 1.0.2 1.1.0 2.0.0 unknown; do
+    echo 1.1.0 > $P/VERSION
+    echo "version $installed" > $R/data/hmgapi/installed.txt
+    case $installed in 1.0.2|1.1.0) want=payload-uninstaller ;; *) want=on-unit-uninstaller ;; esac
+    preuninstall
+    check "package 1.1.0, installed $installed: uninstaller selection" "$want" "$out"
+    check "... succeeds" 0 $rc
+done
+rm $R/data/hmgapi/uninstall.sh
+preuninstall
+check "package older but on-unit script missing: payload recovery selected" payload-uninstaller "$out"
+mv $T/uninstall.real $P/uninstall.sh; mv $T/version.real $P/VERSION
 exit $fail

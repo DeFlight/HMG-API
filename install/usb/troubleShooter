@@ -61,10 +61,11 @@ if [ -f "$U/HMGAPI/UNINSTALL" ] || [ -f "$U/HMGAPI/UNINSTALL-PURGE" ]; then
     UNINSTALL=$ROOT/data/hmgapi/uninstall.sh
     P=$U/HMGAPI/install/payload
     # A failed install (#477) can leave binaries without an on-unit uninstaller.
-    # Prefer the stick's current recovery code for both full and partial installs.
+    # Prefer equal/newer recovery code; a newer installed release keeps its own.
     if [ -f "$ROOT/data/hmgapi/installed.txt" ] || [ -e "$ROOT/system/bin/hmgapid" ] \
         || [ -e "$ROOT/system/bin/lpatch" ] || [ -e "$ROOT/system/bin/app_process.hmgapi-stock" ]; then
-        if [ -f "$P/uninstall.sh" ] && [ -f "$P/lib.sh" ] && [ -s "$P/stock.txt" ]; then
+        if [ -f "$P/uninstall.sh" ] && [ -f "$P/lib.sh" ] && [ -s "$P/stock.txt" ] \
+            && { [ ! -f "$UNINSTALL" ] || sh -c '. "$1/lib.sh"; payload_uninstaller_ok "$@"' sh "$P" "$ROOT/data/hmgapi/installed.txt" "$UNINSTALL" 2>/dev/null; }; then
             rm -r "$STAGE" 2>/dev/null
             mkdir -p "${STAGE%/*}" && cp -r "$P" "$STAGE" || { toast "HMG-API: can't copy the recovery payload. Nothing was changed."; finish 1; }
             UNINSTALL=$STAGE/uninstall.sh

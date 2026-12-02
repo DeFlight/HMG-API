@@ -152,8 +152,10 @@ fi
 : > "$D/hook/disable" 2>/dev/null
 
 # 4. /system back
-remount rw || fail "can't remount /system rw"
+# NEMESIS may take farms down before its underlying remount fails. fail()
+# must restore them even when no writable remount ultimately succeeds.
 REMOUNTED=1
+remount rw || fail "can't remount /system rw"
 if [ -n "$RESET" ]; then
     log "app_process: the new firmware's, left as it is"
 else

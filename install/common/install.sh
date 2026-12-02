@@ -264,8 +264,10 @@ fi
 backup /system/etc/install-recovery.sh
 backup /system/etc/qb_runtime.sh
 
-remount rw || fail "can't remount /system rw (needs NEMESIS or a running hmgapid)"
+# NEMESIS may take farms down before its underlying remount fails. fail()
+# must restore them even when no writable remount ultimately succeeds.
 REMOUNTED=1
+remount rw || fail "can't remount /system rw (needs NEMESIS or a running hmgapid)"
 # Check every destination before putting any runtime files on /system. A
 # successful remount alone does not prove that each directory accepts writes.
 for d in /system/bin /system/lib /system/framework /system/etc; do
