@@ -8,8 +8,15 @@
   routes: public and carrier-NAT addresses become `a.b.x.x`, private ones and everything else in
   the rules stay.
 
+- **A fresh install's Settings → Phone projection no longer shows an error.** The page read
+  `/data/hmgapi/public/state.json`, which HMG-API writes at the first mod change or Apply, so
+  before then it said "Can't read HMG-API's state: … ENOENT". With no file it now says no mod
+  changes phone projection, as it does with mods that don't. The USB folder announcer skips
+  a missing file the same way instead of logging a warning. Seen on a 2022 Ioniq 5 (NEEV.USA,
+  260903) right after a USB install; the fix is tested off-car only (not compiled here).
 - **A root service can read its own settings** (`HmgApi.settings()`, `saveSettings()`): the
   daemon sees such a service as root, so the client names its mod (`HMGAPI_MOD`).
+- **Catalogue:** Battery Watchdog 0.8.0 (zpoon), with its author key.
 
 ## 1.1.0-rc.10 (2026-11-25)
 
