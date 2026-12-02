@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The Car Report no longer carries the unit's mobile-data address.** Its iptables dump only had
+  MAC addresses taken out, and Android's own chains (`st_mangle_EXEMPT`) hold the unit's
+  current mobile-data address and its carrier's servers. The rules are now scrubbed like the
+  routes: public and carrier-NAT addresses become `a.b.x.x`, private ones and everything else in
+  the rules stay.
+
 - **A root service can read its own settings** (`HmgApi.settings()`, `saveSettings()`): the
   daemon sees such a service as root, so the client names its mod (`HMGAPI_MOD`).
 
