@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Fix installation on NEMESIS 1.17.1/1.17.2 when LivePatch keeps a destination
+  directory read-only (#477): bypass the farm during install and uninstall, with
+  an ordinary-remount fallback for older NEMESIS. Check all destination directories
+  before installing runtime files, and recover incomplete installs through the
+  NEMESIS package or USB uninstaller.
+
 ## 1.1.0 (2026-11-28)
 
 1.1.0-rc.10's code: only the version, this heading and the release notes changed. It is the
