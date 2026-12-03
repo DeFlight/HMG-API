@@ -17,6 +17,10 @@
 - **A root service can read its own settings** (`HmgApi.settings()`, `saveSettings()`): the
   daemon sees such a service as root, so the client names its mod (`HMGAPI_MOD`).
 - **Catalogue:** Battery Watchdog 0.8.0 (zpoon), with its author key.
+- The Creta Electric in India (`SU2IEV.IND` 260430) is checked on a car, with all 393 hook
+  points (#325). Its map is now made from the car's stock files: the 354 points of the Car
+  Report map come out the same, and the 39 newer ones are found. `hmgapid engine verify-map`
+  passed on the car for all of them.
 
 ## 1.1.0-rc.10 (2026-11-25)
 
