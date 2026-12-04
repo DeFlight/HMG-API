@@ -9,6 +9,10 @@
   incomplete install; package and USB uninstall can remove its leftovers too.
   Older media retain a newer on-unit uninstaller, and failed remounts restore
   the LivePatch farms before reporting failure.
+- **A hook map for the US Kia EV6 on 260903** (`maps/kia/ev6/usa/260903`): all 393 hook points,
+  from the stock files of the official 260903 update. An owner's 2022 EV6 on 260903 has the same
+  files (18 of 18) and its own mapper found the same 393 points, identical. Before it, that car
+  had no map, so hooks stayed off and the HMG-API tile didn't appear.
 
 ## 1.1.0 (2026-11-28)
 
