@@ -16,6 +16,11 @@
   260903) right after a USB install; the fix is tested off-car only (not compiled here).
 - **A root service can read its own settings** (`HmgApi.settings()`, `saveSettings()`): the
   daemon sees such a service as root, so the client names its mod (`HMGAPI_MOD`).
+- **New hook point `dipo.service.reset_usb`** (with its class, `dipo.service`): DipoService's
+  `resetUSB()`, which power-cycles the USB port through the micom (`requestVBusOffOn`) about
+  6 s after a CarPlay session starts. It is part of the wired handshake. A mod that runs a
+  wireless session over a USB Wi-Fi adapter on that port can skip it while its own session is
+  attached (#372).
 - **Catalogue:** Battery Watchdog 0.8.0 (zpoon), with its author key.
 - The Creta Electric in India (`SU2IEV.IND` 260430) is checked on a car, with all 393 hook
   points (#325). Its map is now made from the car's stock files: the 354 points of the Car
