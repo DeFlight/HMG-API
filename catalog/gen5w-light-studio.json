@@ -7,9 +7,9 @@
   ],
   "license": "MIT",
   "uuid": "f1154a64-b4d2-81b9-b45c-e791b3200a46",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "repo": "https://github.com/DeFlight/gen5w-light-studio",
-  "download": "https://github.com/DeFlight/gen5w-light-studio/releases/download/V1.0.8/gen5w-light-studio-v1.0.8.zip",
-  "sha256": "f4a9408f1d2bf9c15b131fad381dbeea528786338014d1f9a397680f749286d5",
+  "download": "https://github.com/DeFlight/gen5w-light-studio/releases/download/V1.0.9/gen5w-light-studio-v1.0.9.zip",
+  "sha256": "b6235149b6ad64bc68078d5444af460cce5cfd81d688b5de890317a8ec643ea6",
   "hmgapi": ">=1.0.0"
 }
