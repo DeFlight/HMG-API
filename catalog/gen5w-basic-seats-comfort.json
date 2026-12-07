@@ -10,6 +10,6 @@
   "version": "1.2.0",
   "repo": "https://github.com/DeFlight/gen5w-basic-seats-comfort",
   "download": "https://github.com/DeFlight/gen5w-basic-seats-comfort/releases/download/V1.2.0/gen5w-basic-seats-comfort-v1.2.0.zip",
-  "sha256": "c6782805876734fd8eb5c562a9885303d069fcd1018a9d8313ff2442733878aa",
+  "sha256": "22ff2e1c7e1095c221b3b34f4bc287290e5ff0dff0e67868144170f3e57ddb38",
   "hmgapi": ">=1.0.0"
 }
