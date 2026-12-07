@@ -7,9 +7,9 @@
   ],
   "license": "MIT",
   "uuid": "f1154a64-b4d2-81b9-b45c-e791b3200a46",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "repo": "https://github.com/DeFlight/gen5w-basic-seats-comfort",
-  "download": "https://github.com/DeFlight/gen5w-basic-seats-comfort/releases/download/V1.2.0/gen5w-basic-seats-comfort-v1.2.0.zip",
-  "sha256": "22ff2e1c7e1095c221b3b34f4bc287290e5ff0dff0e67868144170f3e57ddb38",
+  "download": "https://github.com/DeFlight/gen5w-basic-seats-comfort/releases/download/V1.2.1/gen5w-basic-seats-comfort-v1.2.1.zip",
+  "sha256": "52a5f218b3ff7a5bb4f3ae8a319d33769f6e1777cf0c5873c82a6dde771addb3",
   "hmgapi": ">=1.0.0"
 }
