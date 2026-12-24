@@ -11,5 +11,5 @@
   "repo": "https://github.com/Open-HMG/hmgapi-nemesis-shortcut",
   "download": "https://github.com/Open-HMG/HMG-API/releases/download/v1.0.2/nemesis-shortcut-1.1.0.zip",
   "sha256": "44b35831370faa87d2b561fe246878da61edff9bef5b957f1c2b3866417c4816",
-  "hmgapi": ">=0.1.0"
+  "hmgapi": ">=0.1.0 <1.2.0"
 }
