@@ -1,0 +1,15 @@
+{
+  "id": "bluetooth-pan",
+  "name": "Bluetooth PAN",
+  "description": "Connects the head unit to a paired phone's internet connection through the stock Bluetooth PAN client, with manual controls, live status, guarded recovery and optional automatic reconnect.",
+  "authors": [
+    "Isaac Wisdom"
+  ],
+  "license": "GPL-3.0-or-later",
+  "uuid": "8a22fa1d-0cce-897e-87f9-fd6eae10b71d",
+  "version": "3.1.1",
+  "repo": "https://github.com/isaacwisdom/bluetooth-pan-hmgapi",
+  "download": "https://github.com/isaacwisdom/bluetooth-pan-hmgapi/releases/download/v3.1.1/bluetooth-pan-3.1.1.zip",
+  "sha256": "5dfc856a8e0c9caad73754d0190d88a7b7e271e8f032699aa22d93b2f65d1724",
+  "hmgapi": ">=1.1.0"
+}

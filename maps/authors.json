@@ -45,6 +45,12 @@
       "repos": [
         "https://github.com/Open-HMG/projection-ev-routing"
       ]
+    },
+    "8a22fa1d-0cce-897e-87f9-fd6eae10b71d": {
+      "name": "Isaac Wisdom",
+      "repos": [
+        "https://github.com/isaacwisdom/bluetooth-pan-hmgapi"
+      ]
     }
   }
 }
